@@ -36,6 +36,15 @@ function headers(withJson = false) {
   return h;
 }
 
+async function parse(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: `Server returned ${res.status}: ${text.slice(0, 80)}` };
+  }
+}
+
 function errorMessage(data, fallback) {
   return data?.message || data?.error || fallback;
 }
@@ -46,7 +55,7 @@ export async function loginOperator(payload) {
     headers: headers(true),
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
+  const data = await parse(res);
   if (!res.ok) throw new Error(errorMessage(data, "Login failed"));
   saveToken(data.user?.token);
   return data;
@@ -58,7 +67,7 @@ export async function registerOperator(payload) {
     headers: headers(true),
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
+  const data = await parse(res);
   if (!res.ok) throw new Error(errorMessage(data, "Registration failed"));
   saveToken(data.user?.token);
   return data;
@@ -76,7 +85,7 @@ export async function createCar(payload) {
     headers: headers(true),
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
+  const data = await parse(res);
   if (!res.ok) throw new Error(errorMessage(data, "Failed to add vehicle"));
   return data;
 }
@@ -87,7 +96,7 @@ export async function updateCar(carId, patch) {
     headers: headers(true),
     body: JSON.stringify(patch),
   });
-  const data = await res.json();
+  const data = await parse(res);
   if (!res.ok) throw new Error(errorMessage(data, "Failed to update vehicle"));
   return data;
 }
