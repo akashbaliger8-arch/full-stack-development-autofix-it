@@ -10,6 +10,7 @@ import carRoutes from "./routes/carRoutes.js";
 import dtcRoutes from "./routes/dtcRoutes.js";
 import diagnosisRoutes from "./routes/diagnosisRoutes.js";
 import problemRoutes from "./routes/problemRoutes.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,7 +29,7 @@ app.get("/api/health", (req, res) => {
 });
 
 // API routes
-app.use("/api/auth", authRoutes);
+app.use("/api/cars", requireAuth, carRoutes);
 app.use("/api/cars", carRoutes);
 app.use("/api/dtc", dtcRoutes);
 app.use("/api/diagnosis", diagnosisRoutes);

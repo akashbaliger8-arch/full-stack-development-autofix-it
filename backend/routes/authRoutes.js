@@ -1,4 +1,4 @@
-
+import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { Router } from "express";
 import User from "../models/User.js";
@@ -42,14 +42,11 @@ const memoryUsers = [
 // Build user response
 function buildUserResponse(user) {
     return {
-        id: user._id || user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role || "Vehicle Owner",
-        bayId: user.bayId || "GARAGE-01",
-        token: Buffer.from(
-            `${user.email}:${user.bayId}:${Date.now()}`
-        ).toString("base64"),
+        token: jwt.sign(
+    { id: String(user._id || user.id), email: user.email },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+),
     };
 }
 
